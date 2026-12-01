@@ -1,0 +1,53 @@
+name: Android Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build release APK
+        run: gradle --no-daemon assembleRelease
+
+      - name: Prepare APK
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk Prismune.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Prismune-${{ github.run_number }}
+          path: Prismune.apk
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.2.${{ github.run_number }}
+          name: Prismune v1.2.${{ github.run_number }}
+          body: |
+            Automated Prismune APK release.
+
+            - Version: 1.2.${{ github.run_number }}
+            - Build: ${{ github.run_number }}
+          files: Prismune.apk
+          generate_release_notes: true
+          fail_on_unmatched_files: true
