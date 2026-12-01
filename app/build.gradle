@@ -1,0 +1,16 @@
+plugins { id 'com.android.application' }
+
+// GitHub Actions assigns a new run number to every manually started workflow run.
+def releaseRun = (System.getenv('GITHUB_RUN_NUMBER') ?: '4').toInteger()
+def prismuneVersionCode = releaseRun + 3
+def prismuneVersionName = "1.2.${releaseRun}"
+
+android {
+  namespace 'app.prismune'
+  compileSdk 34
+  defaultConfig { applicationId 'app.prismune'; minSdk 26; targetSdk 34; versionCode prismuneVersionCode; versionName prismuneVersionName }
+  buildTypes { release { minifyEnabled false; signingConfig signingConfigs.debug } }
+  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+  lint { abortOnError false }
+}
+dependencies { implementation 'androidx.webkit:webkit:1.11.0' }
